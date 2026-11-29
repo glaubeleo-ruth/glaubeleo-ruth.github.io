@@ -6,7 +6,7 @@ A modern, minimalist portfolio template built with Astro and Tailwind CSS. Perfe
 
 This was completely rebuilt from the ground up from V1. This template was built to be entirely ready to go with a quick config edit (see below) but also provides the ability to easily extend in whatever way you want.
 
-This template also comes with `CLAUDE.md` and `.cursor/rules` files for easy integration with your existing AI workflows.
+This template also comes with a `.cursor/rules` file for easy integration with your existing AI workflows.
 
 > **📬 Connect & Share!**  
 > For questions and updates, feel free to reach out on [**X (Twitter)**](https://x.com/rfitzio).  

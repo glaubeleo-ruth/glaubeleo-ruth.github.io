@@ -167,7 +167,7 @@ export const siteConfig: SiteConfig = {
           },
           {
             title: "Agent harness: implementation and verification kept apart",
-            body: "I set the direction, and three Claude Code agents with fixed permissions did the work. Agent reports were never taken at face value: a reported improvement counted only after it passed the official checker and at least five repeated measurements. The pre-submission check found and fixed two time-limit bugs.",
+            body: "I set the direction, and three AI coding agents with fixed permissions did the work. Agent reports were never taken at face value: a reported improvement counted only after it passed the official checker and at least five repeated measurements. The pre-submission check found and fixed two time-limit bugs.",
             cards: [
               { title: "Implementation agent", body: "Implements only the agreed change and self-checks feasibility.", note: "Cannot judge performance" },
               { title: "Benchmark agent", body: "Runs A/B measurements, repeated runs, and the full pre-submission sweep.", note: "Cannot edit solver code" },
