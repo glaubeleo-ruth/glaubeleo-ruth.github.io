@@ -78,9 +78,9 @@ interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: "Jungwoo Suh",
-  title: "Optimization & Machine Learning Engineer",
+  title: "Machine Learning Engineer, Vision & Optimization",
   description:
-    "Jungwoo Suh — optimization and machine learning for decisions under hard constraints, and careful evaluation of ML systems.",
+    "Jungwoo Suh — vision models and 3D reconstruction evaluation, optimization under hard constraints, and careful evaluation of ML systems.",
   accentColor: "#1d4ed8",
   social: {
     email: "candorleo02@gmail.com",
@@ -88,7 +88,7 @@ export const siteConfig: SiteConfig = {
     github: "https://github.com/glaubeleo-ruth",
   },
   aboutMe:
-    "I solve operational problems with hard constraints end to end, from the data pipeline and prediction model to the optimizer. I always compare results against a baseline and report only numbers that passed verification. I've built a shipyard scheduling solver with logic-based Benders decomposition, a rolling-horizon MILP dispatcher for an electric shuttle fleet, and an evaluation setup for fine-tuning a vision-language model. I'm an Industrial Engineering and AI Convergence student at Soongsil University (graduating Feb 2028) and an undergraduate researcher at Seoul National University.",
+    "I work on two kinds of problems: vision models that have to be measured honestly, and operational decisions with hard constraints. I always compare results against a baseline and report only numbers that passed verification. I designed the evaluation for a sparse-view X-ray-to-CT reconstruction study accepted at IEEE ICCE 2027, and I lead a team putting a camera-based steering model on an NPU board. I've also built a shipyard scheduling solver with logic-based Benders decomposition, a rolling-horizon MILP dispatcher for an electric shuttle fleet, and an evaluation setup for fine-tuning a vision-language model. I'm an Industrial Engineering and AI Convergence student at Soongsil University (graduating Feb 2028) and an undergraduate researcher at Seoul National University.",
   principles: [
     {
       title: "Set the baseline first",
@@ -104,6 +104,7 @@ export const siteConfig: SiteConfig = {
     },
   ],
   researchInterests: [
+    "3D reconstruction and vision models for edge devices",
     "Machine learning for combinatorial optimization",
     "Decision-making under uncertainty",
     "Reliable evaluation of ML and vision-language models",
@@ -114,6 +115,8 @@ export const siteConfig: SiteConfig = {
     "Transformers",
     "vLLM",
     "LoRA",
+    "OpenCV",
+    "ONNX",
     "XGBoost",
     "Scikit-learn",
     "Gurobi",
@@ -121,12 +124,236 @@ export const siteConfig: SiteConfig = {
     "MILP",
     "PuLP",
     "Arena",
+    "RoboDK",
     "Pandas",
     "NumPy",
     "R",
     "C++",
   ],
   projects: [
+    {
+      name: "Sparse-View X-ray-to-CT Reconstruction Study",
+      description:
+        "A controlled study of whether anatomical guidance improves CT reconstruction from a few X-ray views (Gaussian splatting, 600 CT cases), evaluated at three scales down to 1,185 annotated nodules. Accepted at IEEE ICCE 2027.",
+      highlight: "Whole-volume MAE 0.0845 → 0.0326 · PSNR 18.17 → 25.42 dB",
+      context: "IMSI Lab, Seoul National University · IEEE ICCE 2027",
+      period: "Jun 2026 – present",
+      team: "12 co-authors",
+      role: "3rd author, evaluation",
+      slug: "sparse-view-ct-study",
+      skills: ["Gaussian splatting", "Medical imaging", "Evaluation"],
+      detail: {
+        problem:
+          "Sparse-view reconstruction rebuilds a 3D CT volume from only a few X-ray projections. The study asks, under controlled conditions, whether giving the reconstruction anatomical guidance actually improves it. Gaussian-splatting reconstruction was applied to 600 CT cases.",
+        approach:
+          "A single average metric hides where reconstruction gets better or worse, so the evaluation was split into three scales.",
+        contributions: [
+          "Contributed to the three-scale evaluation",
+          "Took part in organizing results and writing the paper as a co-author",
+        ],
+        metrics: [
+          { value: "0.0845 → 0.0326", label: "Whole-volume MAE (lower is better)", highlight: true },
+          { value: "18.17 → 25.42 dB", label: "Whole-volume PSNR (higher is better)", highlight: true },
+          { value: "1,185", label: "Annotated nodules evaluated one by one" },
+          { value: "600", label: "CT cases" },
+        ],
+        sections: [
+          {
+            title: "Three-scale evaluation",
+            cards: [
+              { title: "1 · Whole volume", body: "The full reconstructed 3D volume compared against ground-truth CT (MAE, PSNR)." },
+              { title: "2 · Held-out reprojection", body: "Reprojected at 30° and 60° angles not used for fitting." },
+              { title: "3 · Nodule level", body: "1,185 annotated lung nodules evaluated individually." },
+            ],
+          },
+          {
+            title: "Publication",
+            body: "D. Kweon, K. Kim, J. Suh, et al., \"Anatomical Support in Sparse-View X-ray-to-CT Reconstruction: A Controlled Gaussian Splatting Study,\" accepted at IEEE ICCE 2027.",
+          },
+        ],
+        lesson:
+          "A better overall average can hide worse results in small regions. Splitting evaluation from the whole volume down to individual nodules carries over to any problem where small segments need their own check.",
+      },
+    },
+    {
+      name: "Vision Steering Model for an NPU Board (PilotNet)",
+      description:
+        "A closed-loop driving system: a camera watches a driving simulator, a CNN on a Telechips TOPST NPU board predicts the steering value, and a microcontroller feeds it back as joystick input. Compared 9 PilotNet variants under the same conditions and exported all of them to ONNX. In progress; on-board measurements are still to come.",
+      highlight: "Test MAE −34% · 43% fewer parameters at the same error · 9/9 exported to ONNX",
+      context: "Telechips industry-mentored project",
+      period: "Sep – Dec 2026",
+      team: "Team project",
+      role: "Team lead · model variants and comparison experiments",
+      slug: "npu-vision-steering",
+      skills: ["PyTorch", "ONNX", "INT8 quantization", "CNN regression"],
+      detail: {
+        problem:
+          "A camera films the road in a driving simulator (Euro Truck Simulator 2), and a CNN predicts the steering value that drives the truck. The model has to run on an NPU board, so accuracy and model size matter together. Steering data is also lopsided: 44.7% of frames are almost straight (|steer| ≤ 0.05).",
+        approach:
+          "I fixed the original PilotNet as the baseline and changed one thing at a time: batch normalization, a global-average-pooling tail, stacking three frames, input resolution, Huber loss, and weighted MSE. Every variant trained for 15 epochs with the same seed and with curve frames sampled 3×. The 63,825 frames were split by driving session (22 sessions; 3 for validation, 3 for test) so neighboring frames never sit on both sides of the split.",
+        contributions: [
+          "Led the team and chose which model changes to test",
+          "Ran the 9-variant comparison and wrote up the results",
+          "Exported all 9 models to ONNX (opset 13) and checked the outputs against PyTorch (difference ≤ 1e-7)",
+        ],
+        metrics: [
+          { value: "−34%", label: "Test MAE, baseline → 3-frame stack + Huber loss (0.0686 → 0.0451)", highlight: true },
+          { value: "−43%", label: "Parameters in the slim variant at the same test MAE (0.0453)" },
+          { value: "9 / 9", label: "Variants exported to ONNX and matched against PyTorch" },
+          { value: "63,825", label: "Real-road frames (public dataset), split by session" },
+        ],
+        sections: [
+          {
+            title: "Nine variants, same conditions",
+            table: {
+              headers: ["Variant", "Change", "Parameters", "Test MAE", "Curve MAE"],
+              rows: [
+                ["baseline", "Original PilotNet", "252,219", "0.0686", "0.0897"],
+                ["bn", "+ batch normalization", "252,691", "0.0659", "0.1011"],
+                ["gap", "bn + global-average-pooling tail", "131,885", "0.0816", "0.0962"],
+                ["stack3", "bn + 3 stacked frames", "256,291", "0.0525", "0.0641"],
+                ["res96", "gap + 96×288 input", "131,885", "0.0964", "0.1090"],
+                ["huber", "bn + Huber loss", "252,691", "0.0606", "0.0879"],
+                ["weighted", "bn + weighted MSE", "252,691", "0.0772", "0.0990"],
+                ["stack3_huber", "bn + 3 frames + Huber", "256,291", "0.0451", "0.0609"],
+                ["stack3_huber_slim", "stack3_huber + lighter head", "145,773", "0.0453", "0.0536"],
+              ],
+            },
+          },
+          {
+            title: "Replay of a test session",
+            figure: {
+              src: "/work/pilotnet-replay.jpg",
+              alt: "A road frame from a test session with bars showing the true steering value and the predictions of all nine models",
+              caption: "One frame from a test session. The bars show the driver's steering (truth) and each model's prediction.",
+            },
+          },
+          {
+            title: "What these numbers do not show yet",
+            bullets: [
+              "Open-loop only: predictions are compared with a human driver's steering on recorded frames. Nothing here measures how long the truck stays in its lane.",
+              "One seed per variant, and the best variant was picked after seeing the test set. Small gaps may be noise.",
+              "The data is a public real-road dataset, not frames from the project's own simulator setup.",
+              "Accuracy after INT8 quantization and latency on the NPU have not been measured. The path so far is PyTorch → ONNX; operator support, calibration, quantization, and NPU compilation remain.",
+            ],
+          },
+        ],
+        lesson:
+          "Two changes that looked like safe ways to shrink the model, a pooling tail and a different input size, both scored worse than the baseline. Stacking three frames helped the most. Neither result was obvious before running them under the same conditions.",
+      },
+    },
+    {
+      name: "Vision-Language Model Evaluation & Fine-Tuning",
+      description:
+        "Improving Qwen3-VL-4B on the MMMU benchmark. Measured seed-to-seed variance before training, caught an LLM grader that marked short correct answers wrong, and tested five fine-tuning hypotheses against the same baseline.",
+      highlight: "+5.7 pp from evaluation setup alone · truncated answers 88 → 45 · MMMU-Pro 54.08 → 55.14",
+      context: "Multimodal Deep Learning team project",
+      period: "Sep – Dec 2026",
+      team: "Team of 4",
+      role: "Team lead · evaluation and final training design",
+      slug: "vlm-evaluation-fine-tuning",
+      link: "https://github.com/tangerlyn/Multimodal_project",
+      skills: ["PyTorch", "Transformers", "LoRA", "DPO", "vLLM"],
+      detail: {
+        problem:
+          "Fine-tune a 4B-parameter vision-language model (Qwen3-VL-4B) to score higher on MMMU, a college-level multimodal benchmark. Answers combine an image and a question and are written out in full, so how the output is graded drives the result as much as the model does.",
+        approach:
+          "We tested hypotheses one at a time (connector training, input resolution, adapters, external data, teacher distillation, DPO, and self-generated-solution SFT) and compared every one against a baseline measured in the same environment. Four members ran separate tracks in parallel.",
+        contributions: [
+          "Led the 4-person team and coordinated each member's experiment track",
+          "Designed the evaluation setup (prompt, output limit, resolution, scoring rules) and the error analysis",
+          "Implemented the final design, H-SFT: training on the model's own correct solutions",
+          "Ran paired per-question tests and a reproduction from a clean environment",
+        ],
+        metrics: [
+          { value: "+5.7 pp", label: "From evaluation setup alone, no training (59.56 → 65.22%)", highlight: true },
+          { value: "88 → 45", label: "Answers cut off at the output limit (p < 0.0001)" },
+          { value: "54.08 → 55.14", label: "MMMU-Pro average accuracy (%)" },
+          { value: "63.63%", label: "MMMU test, 10,500 questions (final model)" },
+        ],
+        sections: [
+          {
+            title: "Hypotheses and results, against the same-environment baseline",
+            table: {
+              headers: ["Hypothesis", "Result", "Verdict"],
+              rows: [
+                ["Training the vision connector improves diagram reading", "Did not beat input upscaling (no training)", "The bottleneck is not the connector"],
+                ["LoRA on external datasets' solutions", "Mostly worse (down to about −13 pp)", "Breaks the model's own solving style"],
+                ["Distill from a 32B teacher", "65.56 → 62.78%", "Worse even on fully answered questions (p = 0.011)"],
+                ["DPO on correct/incorrect pairs", "65.56 → 65.33%, more truncation", "No effect"],
+                ["SFT on the model's own correct solutions (H-SFT)", "Same accuracy, half the truncation", "Adopted as the final model"],
+              ],
+            },
+          },
+          {
+            title: "Checking the measurement before the model",
+            bullets: [
+              "Baseline variance: the same model moved between 64.22% and 65.78% with only the seed changed, flipping 134 questions. Differences inside that band were not counted as improvements; changes were judged with paired tests and multiple seeds.",
+              "Scoring rules in the open: reported the official-parser score (63.00%) next to the pipeline score (65.22%), and counted what the extra rules gained (24) and lost (11).",
+              "LLM grader check: the Qwen2.5-7B grader for long-form engineering answers marked short correct answers such as \"Answer: M12\" as wrong. Keeping the model and decoding fixed, a revised rubric judged by the key fact; the 16 items where the two rubrics disagreed were set aside for human grading.",
+              "Error breakdown: answers that wrote out a solution were 81% correct versus 55.5% for answer-only output, which pointed to the prompt rather than the model. Two teammates cross-tagged 68 engineering errors; 85% fell into visual reading, reasoning, or domain knowledge.",
+              "Image dependence: removing images dropped accuracy from 65.56% to 46.22%. Reproduction from the public package in a clean Colab gave 67.00% (originally 66.44%) and surfaced a script bug, which was fixed.",
+            ],
+          },
+        ],
+        lesson:
+          "H-SFT's accuracy gain on MMMU val was not statistically significant (p = 0.67). The drop in truncation was clear, and on questions both models finished, accuracy was the same. So the conclusion was not \"the model got smarter\" but \"it finishes its answers more often.\"",
+      },
+    },
+    {
+      name: "Parcel Re-Reading Robot Cell",
+      description:
+        "A low-cost cell for parcels a sorter failed to read: a UR10 arm with a vacuum gripper and top and bottom cameras re-reads the label and drops the parcel into the right basket. Built an OpenCV detection baseline, measured where barcode decoding breaks, and tuned the cycle in a RoboDK digital twin. In progress.",
+      highlight: "Simulated cycle 10.4 s → 5.16 s · 100% decode at ≥ 2 px per bar",
+      context: "Smart Factory Design course project",
+      period: "Sep – Dec 2026",
+      team: "Team project",
+      role: "Vision input layer and RoboDK digital twin",
+      slug: "parcel-rereading-cell",
+      skills: ["OpenCV", "pyzbar", "RoboDK", "UR10"],
+      detail: {
+        problem:
+          "Sorters reject parcels whose labels they cannot read, and small hubs handle those by hand. The cell picks up each rejected parcel, reads its label from above or below, and sorts it by destination. The camera layer has to say where the parcel is, how it is rotated, and what the barcode says.",
+        approach:
+          "Before training anything, I built a baseline with plain OpenCV: contours and a minimum-area rectangle give the parcel's position and angle and the label region, and pyzbar decodes the Code 128 barcode. A learned segmentation model is designed but will only go in if it beats this baseline on the same test set. The robot side was modeled in RoboDK and timed over a 20-parcel scenario.",
+        contributions: [
+          "Built the OpenCV detection baseline and confirmed it on a live camera",
+          "Measured barcode decoding on 26 test labels across resolution, blur, and rotation",
+          "Built the RoboDK twin and removed wasted arm motion by unifying the joint targets",
+        ],
+        metrics: [
+          { value: "10.4 s → 5.16 s", label: "Simulated average cycle (about 697 parcels per hour)", highlight: true },
+          { value: "100%", label: "Decoded at 2 px per bar or more, including 45° rotation" },
+          { value: "0%", label: "Decoded at 1.2 px per bar or less, or with 2 px of blur" },
+          { value: "26", label: "Test labels (Code 128)" },
+        ],
+        sections: [
+          {
+            title: "Where barcode decoding breaks",
+            table: {
+              headers: ["Condition", "Decode rate"],
+              rows: [
+                ["2 px per bar or more", "100%"],
+                ["1.5 px per bar, with upscaling", "100%"],
+                ["1.2 px per bar or less", "0%"],
+                ["2 px of blur", "0%"],
+                ["Rotated 45°", "100%"],
+              ],
+            },
+          },
+          {
+            title: "What these numbers do not show yet",
+            bullets: [
+              "Robot move times come from RoboDK path planning; wait and read times are assumed values.",
+              "The decoding test used 26 offline test labels, not parcels on a running line.",
+              "The learned segmentation model exists as a design only.",
+            ],
+          },
+        ],
+        lesson:
+          "Decoding went from 100% at 1.5 pixels per bar (with upscaling) to 0% at 1.2, and 2 pixels of blur was enough to break it. So the first thing to fix in the cell is camera distance and focus, not the model.",
+      },
+    },
     {
       name: "Shipyard Block Scheduling — OGC 2026",
       description:
@@ -234,108 +461,6 @@ export const siteConfig: SiteConfig = {
         ],
         lesson:
           "The MILP with the learned energy model and the MILP with a fixed energy rate produced identical results in all 135 scenarios. The gain came from the optimizer; in this scenario range, a more accurate energy estimate changed no decision. Whether a model is accurate and whether it changes a decision are separate questions, and both need checking.",
-      },
-    },
-    {
-      name: "Sparse-View X-ray-to-CT Reconstruction Study",
-      description:
-        "A controlled study of whether anatomical guidance improves CT reconstruction from a few X-ray views (Gaussian splatting, 600 CT cases), evaluated at three scales down to 1,185 annotated nodules. Accepted at IEEE ICCE 2027.",
-      highlight: "Whole-volume MAE 0.0845 → 0.0326 · PSNR 18.17 → 25.42 dB",
-      context: "IMSI Lab, Seoul National University · IEEE ICCE 2027",
-      period: "Jun 2026 – present",
-      team: "12 co-authors",
-      role: "3rd author, evaluation",
-      slug: "sparse-view-ct-study",
-      skills: ["Gaussian splatting", "Medical imaging", "Evaluation"],
-      detail: {
-        problem:
-          "Sparse-view reconstruction rebuilds a 3D CT volume from only a few X-ray projections. The study asks, under controlled conditions, whether giving the reconstruction anatomical guidance actually improves it. Gaussian-splatting reconstruction was applied to 600 CT cases.",
-        approach:
-          "A single average metric hides where reconstruction gets better or worse, so the evaluation was split into three scales.",
-        contributions: [
-          "Contributed to the three-scale evaluation",
-          "Took part in organizing results and writing the paper as a co-author",
-        ],
-        metrics: [
-          { value: "0.0845 → 0.0326", label: "Whole-volume MAE (lower is better)", highlight: true },
-          { value: "18.17 → 25.42 dB", label: "Whole-volume PSNR (higher is better)", highlight: true },
-          { value: "1,185", label: "Annotated nodules evaluated one by one" },
-          { value: "600", label: "CT cases" },
-        ],
-        sections: [
-          {
-            title: "Three-scale evaluation",
-            cards: [
-              { title: "1 · Whole volume", body: "The full reconstructed 3D volume compared against ground-truth CT (MAE, PSNR)." },
-              { title: "2 · Held-out reprojection", body: "Reprojected at 30° and 60° angles not used for fitting." },
-              { title: "3 · Nodule level", body: "1,185 annotated lung nodules evaluated individually." },
-            ],
-          },
-          {
-            title: "Publication",
-            body: "D. Kweon, K. Kim, J. Suh, et al., \"Anatomical Support in Sparse-View X-ray-to-CT Reconstruction: A Controlled Gaussian Splatting Study,\" accepted at IEEE ICCE 2027.",
-          },
-        ],
-        lesson:
-          "A better overall average can hide worse results in small regions. Splitting evaluation from the whole volume down to individual nodules carries over to any problem where small segments need their own check.",
-      },
-    },
-    {
-      name: "Vision-Language Model Evaluation & Fine-Tuning",
-      description:
-        "Improving Qwen3-VL-4B on the MMMU benchmark. Measured seed-to-seed variance before training, caught an LLM grader that marked short correct answers wrong, and tested five fine-tuning hypotheses against the same baseline.",
-      highlight: "+5.7 pp from evaluation setup alone · truncated answers 88 → 45 · MMMU-Pro 54.08 → 55.14",
-      context: "Multimodal Deep Learning team project",
-      period: "Sep – Dec 2026",
-      team: "Team of 4",
-      role: "Team lead · evaluation and final training design",
-      slug: "vlm-evaluation-fine-tuning",
-      link: "https://github.com/tangerlyn/Multimodal_project",
-      skills: ["PyTorch", "Transformers", "LoRA", "DPO", "vLLM"],
-      detail: {
-        problem:
-          "Fine-tune a 4B-parameter vision-language model (Qwen3-VL-4B) to score higher on MMMU, a college-level multimodal benchmark. Answers combine an image and a question and are written out in full, so how the output is graded drives the result as much as the model does.",
-        approach:
-          "We tested hypotheses one at a time (connector training, input resolution, adapters, external data, teacher distillation, DPO, and self-generated-solution SFT) and compared every one against a baseline measured in the same environment. Four members ran separate tracks in parallel.",
-        contributions: [
-          "Led the 4-person team and coordinated each member's experiment track",
-          "Designed the evaluation setup (prompt, output limit, resolution, scoring rules) and the error analysis",
-          "Implemented the final design, H-SFT: training on the model's own correct solutions",
-          "Ran paired per-question tests and a reproduction from a clean environment",
-        ],
-        metrics: [
-          { value: "+5.7 pp", label: "From evaluation setup alone, no training (59.56 → 65.22%)", highlight: true },
-          { value: "88 → 45", label: "Answers cut off at the output limit (p < 0.0001)" },
-          { value: "54.08 → 55.14", label: "MMMU-Pro average accuracy (%)" },
-          { value: "63.63%", label: "MMMU test, 10,500 questions (final model)" },
-        ],
-        sections: [
-          {
-            title: "Hypotheses and results, against the same-environment baseline",
-            table: {
-              headers: ["Hypothesis", "Result", "Verdict"],
-              rows: [
-                ["Training the vision connector improves diagram reading", "Did not beat input upscaling (no training)", "The bottleneck is not the connector"],
-                ["LoRA on external datasets' solutions", "Mostly worse (down to about −13 pp)", "Breaks the model's own solving style"],
-                ["Distill from a 32B teacher", "65.56 → 62.78%", "Worse even on fully answered questions (p = 0.011)"],
-                ["DPO on correct/incorrect pairs", "65.56 → 65.33%, more truncation", "No effect"],
-                ["SFT on the model's own correct solutions (H-SFT)", "Same accuracy, half the truncation", "Adopted as the final model"],
-              ],
-            },
-          },
-          {
-            title: "Checking the measurement before the model",
-            bullets: [
-              "Baseline variance: the same model moved between 64.22% and 65.78% with only the seed changed, flipping 134 questions. Differences inside that band were not counted as improvements; changes were judged with paired tests and multiple seeds.",
-              "Scoring rules in the open: reported the official-parser score (63.00%) next to the pipeline score (65.22%), and counted what the extra rules gained (24) and lost (11).",
-              "LLM grader check: the Qwen2.5-7B grader for long-form engineering answers marked short correct answers such as \"Answer: M12\" as wrong. Keeping the model and decoding fixed, a revised rubric judged by the key fact; the 16 items where the two rubrics disagreed were set aside for human grading.",
-              "Error breakdown: answers that wrote out a solution were 81% correct versus 55.5% for answer-only output, which pointed to the prompt rather than the model. Two teammates cross-tagged 68 engineering errors; 85% fell into visual reading, reasoning, or domain knowledge.",
-              "Image dependence: removing images dropped accuracy from 65.56% to 46.22%. Reproduction from the public package in a clean Colab gave 67.00% (originally 66.44%) and surfaced a script bug, which was fixed.",
-            ],
-          },
-        ],
-        lesson:
-          "H-SFT's accuracy gain on MMMU val was not statistically significant (p = 0.67). The drop in truncation was clear, and on questions both models finished, accuracy was the same. So the conclusion was not \"the model got smarter\" but \"it finishes its answers more often.\"",
       },
     },
     {
