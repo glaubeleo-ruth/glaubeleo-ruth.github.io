@@ -185,6 +185,7 @@ export const siteConfig: SiteConfig = {
       team: "Team project",
       role: "Team lead · model variants and comparison experiments",
       slug: "npu-vision-steering",
+      link: "https://github.com/glaubeleo-ruth/pilotnet-npu",
       skills: ["PyTorch", "ONNX", "INT8 quantization", "CNN regression"],
       detail: {
         problem:
