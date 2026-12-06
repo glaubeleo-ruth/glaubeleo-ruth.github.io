@@ -88,7 +88,7 @@ export const siteConfig: SiteConfig = {
     github: "https://github.com/glaubeleo-ruth",
   },
   aboutMe:
-    "I work on two kinds of problems: vision models that have to be measured honestly, and operational decisions with hard constraints. I always compare results against a baseline and report only numbers that passed verification. I designed the evaluation for a sparse-view X-ray-to-CT reconstruction study accepted at IEEE ICCE 2027, and I lead a team putting a camera-based steering model on an NPU board. I've also built a shipyard scheduling solver with logic-based Benders decomposition, a rolling-horizon MILP dispatcher for an electric shuttle fleet, and an evaluation setup for fine-tuning a vision-language model. I'm an Industrial Engineering and AI Convergence student at Soongsil University (graduating Feb 2028) and an undergraduate researcher at Seoul National University.",
+    "I build vision models and optimization solvers for real operational problems, and I only report results that beat a baseline. I study Industrial Engineering and AI at Soongsil University and do research at Seoul National University.",
   principles: [
     {
       title: "Set the baseline first",
