@@ -304,8 +304,8 @@ export const siteConfig: SiteConfig = {
     {
       name: "Parcel Re-Reading Robot Cell",
       description:
-        "A low-cost cell for parcels a sorter failed to read: a UR10 arm with a vacuum gripper and top and bottom cameras re-reads the label and drops the parcel into the right basket. Built an OpenCV detection baseline, measured where barcode decoding breaks, and tuned the cycle in a RoboDK digital twin. In progress.",
-      highlight: "Simulated cycle 10.4 s → 5.16 s · 100% decode at ≥ 2 px per bar",
+        "A low-cost cell for parcels a sorter failed to read: a UR10 arm with a vacuum gripper and top and bottom cameras re-reads the label and drops the parcel into the right basket. Built an OpenCV detection baseline, measured where barcode decoding breaks, and tuned the cycle in a RoboDK digital twin. On the physical cell, 12 of 12 parcels in a continuous run went to the correct zone. In progress.",
+      highlight: "12/12 parcels sorted on the real UR10 · Simulated cycle 10.4 s → 5.16 s · 100% decode at ≥ 2 px per bar",
       context: "Smart Factory Design course project",
       period: "Sep – Dec 2026",
       team: "Team project",
@@ -323,10 +323,10 @@ export const siteConfig: SiteConfig = {
           "Built the RoboDK twin and removed wasted arm motion by unifying the joint targets",
         ],
         metrics: [
-          { value: "10.4 s → 5.16 s", label: "Simulated average cycle (about 697 parcels per hour)", highlight: true },
+          { value: "12 / 12", label: "Parcels sorted to the correct zone in one continuous run on the real UR10 (average cycle 20.8 s)", highlight: true },
+          { value: "10.4 s → 5.16 s", label: "Simulated average cycle (about 697 parcels per hour)" },
           { value: "100%", label: "Decoded at 2 px per bar or more, including 45° rotation" },
           { value: "0%", label: "Decoded at 1.2 px per bar or less, or with 2 px of blur" },
-          { value: "26", label: "Test labels (Code 128)" },
         ],
         sections: [
           {
@@ -343,9 +343,26 @@ export const siteConfig: SiteConfig = {
             },
           },
           {
+            title: "First continuous run on the physical cell",
+            body: "On Dec 2, 2026 the team ran the real cell: a UR10 with a single suction cup, a fixed camera, and three destination zones (Seoul, Gyeonggi, Incheon). Each parcel carried an ArUco tag in place of a barcode label.",
+            table: {
+              headers: ["Measure", "Result"],
+              rows: [
+                ["Parcels in the run", "12"],
+                ["Sorted to the correct zone", "12 (100%)"],
+                ["Average cycle", "20.8 s"],
+                ["Shortest and longest cycle", "19.4 s and 22.8 s"],
+                ["Camera calibration error on held-out points", "2.2 px average, 2.7 px at most"],
+              ],
+            },
+          },
+          {
             title: "What these numbers do not show yet",
             bullets: [
-              "Robot move times come from RoboDK path planning; wait and read times are assumed values.",
+              "The physical run is 12 parcels in one session. Earlier trials that day used other paths and speeds, included one stopped pick, and are not counted.",
+              "The real cycle (20.8 s) is about four times the simulated one (5.16 s). The real arm made its contact moves at 24 mm/s and placed onto pallet zones, so the two are not a like-for-like comparison.",
+              "The calibration error is measured on the image, not as pick accuracy in millimeters.",
+              "Simulated robot move times come from RoboDK path planning; wait and read times are assumed values.",
               "The decoding test used 26 offline test labels, not parcels on a running line.",
               "The learned segmentation model exists as a design only.",
             ],
