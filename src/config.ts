@@ -527,8 +527,67 @@ export const siteConfig: SiteConfig = {
       period: "Sep – Dec 2025",
       team: "Team of 3",
       role: "Team lead",
+      slug: "distribution-center-simulation",
       link: "https://github.com/glaubeleo-ruth/distribution-center-agv-simulation",
       skills: ["Arena", "Discrete-event simulation"],
+      detail: {
+        problem:
+          "Small distribution centers move goods between docks, racks, and packing with a handful of automated guided vehicles (AGVs). When the fleet is too small for the workload, orders wait for a vehicle and lead time grows. The question was where the flow stalls first with a fleet of four.",
+        approach:
+          "We built a discrete-event model in Arena with four zones: inbound dock, storage racks, charging station, and outbound dock, joined by a network the AGVs travel on. A shared stock array keeps inbound and outbound in step: each order searches for a rack that holds the product, and waits and retries if none does. Dock ports and the main equipment are held and released so entities cannot pass through each other. The scenario had goods arriving every 3 minutes and orders every 2 minutes over a 4-hour run.",
+        contributions: [
+          "Led the 3-person team",
+          "Identified the packing process as the main bottleneck from the queue statistics",
+          "Proposed parallel packing stations and a larger AGV fleet as the next experiments",
+        ],
+        metrics: [
+          { value: "16.4", label: "Average number waiting at the transporter call point (Request 3)", highlight: true },
+          { value: "46", label: "Most waiting at that call point at one time" },
+          { value: "12 min", label: "Longest recorded wait for a transporter there" },
+          { value: "4", label: "AGVs in the fleet, with a 4×5 stock array for the racks" },
+        ],
+        sections: [
+          {
+            title: "Layout",
+            figure: {
+              src: "/work/dc-network.png",
+              alt: "Floor plan of the simulated distribution center: a grid of AGV paths between storage racks, with a charging station on the left, inbound and outbound docks at the bottom, and the packing process at the top",
+              caption: "The AGV network. Yellow lines are the paths between racks, docks, charging, and packing.",
+            },
+          },
+          {
+            title: "Where entities waited",
+            table: {
+              headers: ["Queue", "Average number waiting", "Most waiting", "Average wait", "Longest wait"],
+              rows: [
+                ["Request 3 (transporter call)", "16.40", "46", "1.8 min", "12.1 min"],
+                ["Request 1 (transporter call)", "0.08", "1", "1.6 min", "5.6 min"],
+                ["Wait for outbound port", "0.86", "1", "1.9 min", "6.5 min"],
+                ["Wait for main equipment", "0.77", "1", "0.3 min", "3.9 min"],
+                ["Inbound port", "0.74", "1", "0 min", "0 min"],
+              ],
+            },
+          },
+          {
+            title: "Dashboard during the run",
+            figure: {
+              src: "/work/dc-dashboard.png",
+              alt: "Simulation dashboard with stock levels for five products across the racks, the queue at the packing process over time, and the number of AGVs in use",
+              caption: "Stock per rack (left), the packing queue over time (right), and AGV use (bottom). By the end of the run every AGV is tied up at packing.",
+            },
+          },
+          {
+            title: "What these numbers do not show",
+            bullets: [
+              "One replication only, so the report gives no confidence intervals.",
+              "The fixes are proposals. Parallel packing stations and other fleet sizes were not simulated.",
+              "No equipment failures or other exceptions are modeled.",
+            ],
+          },
+        ],
+        lesson:
+          "The average wait at the call point was under 2 minutes, yet the queue there averaged 16.4 and reached 46. Waiting time is only recorded when an entity leaves the queue, so queue length was the measure that showed the backlog.",
+      },
     },
     {
       name: "On-Device Speech Recognition Benchmark",
