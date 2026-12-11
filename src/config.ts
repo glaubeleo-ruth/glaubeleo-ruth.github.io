@@ -132,50 +132,6 @@ export const siteConfig: SiteConfig = {
   ],
   projects: [
     {
-      name: "Sparse-View X-ray-to-CT Reconstruction Study",
-      description:
-        "A controlled study of whether anatomical guidance improves CT reconstruction from a few X-ray views (Gaussian splatting, 600 CT cases), evaluated at three scales down to 1,185 annotated nodules. Accepted at IEEE ICCE 2027.",
-      highlight: "Whole-volume MAE 0.0845 → 0.0326 · PSNR 18.17 → 25.42 dB",
-      context: "IMSI Lab, Seoul National University · IEEE ICCE 2027",
-      period: "Jun 2026 – present",
-      team: "12 co-authors",
-      role: "3rd author, evaluation",
-      slug: "sparse-view-ct-study",
-      skills: ["Gaussian splatting", "Medical imaging", "Evaluation"],
-      detail: {
-        problem:
-          "Sparse-view reconstruction rebuilds a 3D CT volume from only a few X-ray projections. The study asks, under controlled conditions, whether giving the reconstruction anatomical guidance actually improves it. Gaussian-splatting reconstruction was applied to 600 CT cases.",
-        approach:
-          "A single average metric hides where reconstruction gets better or worse, so the evaluation was split into three scales.",
-        contributions: [
-          "Contributed to the three-scale evaluation",
-          "Took part in organizing results and writing the paper as a co-author",
-        ],
-        metrics: [
-          { value: "0.0845 → 0.0326", label: "Whole-volume MAE (lower is better)", highlight: true },
-          { value: "18.17 → 25.42 dB", label: "Whole-volume PSNR (higher is better)", highlight: true },
-          { value: "1,185", label: "Annotated nodules evaluated one by one" },
-          { value: "600", label: "CT cases" },
-        ],
-        sections: [
-          {
-            title: "Three-scale evaluation",
-            cards: [
-              { title: "1 · Whole volume", body: "The full reconstructed 3D volume compared against ground-truth CT (MAE, PSNR)." },
-              { title: "2 · Held-out reprojection", body: "Reprojected at 30° and 60° angles not used for fitting." },
-              { title: "3 · Nodule level", body: "1,185 annotated lung nodules evaluated individually." },
-            ],
-          },
-          {
-            title: "Publication",
-            body: "D. Kweon, K. Kim, J. Suh, et al., \"Anatomical Support in Sparse-View X-ray-to-CT Reconstruction: A Controlled Gaussian Splatting Study,\" accepted at IEEE ICCE 2027.",
-          },
-        ],
-        lesson:
-          "A better overall average can hide worse results in small regions. Splitting evaluation from the whole volume down to individual nodules carries over to any problem where small segments need their own check.",
-      },
-    },
-    {
       name: "Vision Steering Model for an NPU Board (PilotNet)",
       description:
         "A closed-loop driving system: a camera watches a driving simulator, a CNN on a Telechips TOPST NPU board predicts the steering value, and a microcontroller feeds it back as joystick input. Compared 9 PilotNet variants under the same conditions and exported all of them to ONNX. In progress; on-board measurements are still to come.",
@@ -482,12 +438,82 @@ export const siteConfig: SiteConfig = {
       },
     },
     {
+      name: "Earth-Observation Satellite Imaging Scheduling",
+      description:
+        "Sixteen imaging satellites, 2,783 photo requests in one day, and room for only 2,470 photos. Decides which requests to photograph, with which satellite, and at what second. Each satellite plans its own best sequence, and a price on contested targets settles which satellite takes them. Every schedule is checked by a separate checker.",
+      highlight: "0.14% below the upper bound in 5 minutes · Beat ALNS on 9 of 9 test cases · Gurobi: no schedule in 1 minute on 5 of 6 days",
+      context: "Applied Optimization course project",
+      period: "Nov 2026",
+      team: "Solo",
+      role: "Formulation, algorithm design, implementation, experiments",
+      slug: "satellite-imaging-scheduling",
+      link: "https://github.com/glaubeleo-ruth/aeos-scheduling",
+      skills: ["Python", "Gurobi", "Lagrangian relaxation", "Dynamic programming"],
+      detail: {
+        problem:
+          "A satellite sees each target for only a couple of minutes per orbit. Its camera is fixed to the body, so the whole satellite has to turn between photos, which takes from 12 seconds to over a minute. Power allows at most 10 photos per orbit. Most requests are visible to several satellites but count only once, so the hard part is deciding who takes what.",
+        approach:
+          "The method, LR-DP, combines Lagrangian relaxation with dynamic programming. Planning the best sequence for one satellite is easy, so each satellite plans alone. When two satellites want the same target, that target gets a temporary price that makes it less attractive: the satellite with a good alternative switches and the other keeps it. This repeats, and the final schedule is built from the choices the satellites made most often. All methods ran on the same computer with the same time budget: 1 minute for an emergency re-plan and 5 minutes for a regular plan.",
+        contributions: [
+          "Formulated the problem and designed and implemented LR-DP",
+          "Implemented the comparison methods: a Gurobi model and an ALNS heuristic",
+          "Wrote an independent checker that tests every schedule against all the rules, with 79 automated tests in the repository",
+        ],
+        metrics: [
+          { value: "0.14%", label: "Average gap to the upper bound after 5 minutes on one thread (ALNS 1.27%)", highlight: true },
+          { value: "0.45%", label: "Average gap after 1 minute (ALNS 1.98%)" },
+          { value: "9 / 9", label: "Test cases where LR-DP scored higher than ALNS, at both time budgets" },
+          { value: "5 of 6", label: "One-day cases where Gurobi (8 threads) had no schedule after 1 minute" },
+        ],
+        sections: [
+          {
+            title: "One pass, three ways to choose",
+            figure: {
+              src: "/work/aeos-pass.png",
+              alt: "Map of one satellite pass with 63 visible photo requests and three chosen sequences of 10 photos, scoring 60, 77 and 95 points",
+              caption: "One real pass of about 6 minutes. The satellite sees 63 requests but can take 10 photos. Taking whatever comes next scores 60 points, taking the most important next target scores 77, and the best sequence for the whole pass scores 95. Map labels are in Korean.",
+            },
+          },
+          {
+            title: "Same time budget, three methods",
+            body: "The gap is how far a schedule falls below the best score any schedule could reach (an upper bound, with start times on a 10-second grid). Averages are over six one-day test cases.",
+            table: {
+              headers: ["Method", "Gap after 1 min", "Gap after 5 min"],
+              rows: [
+                ["Gurobi (8 threads)", "No schedule on 5 of 6 days", "6.88%"],
+                ["ALNS (1 thread)", "1.98%", "1.27%"],
+                ["LR-DP (1 thread)", "0.45%", "0.14%"],
+              ],
+            },
+          },
+          {
+            title: "Each test case",
+            figure: {
+              src: "/work/aeos-compare.png",
+              alt: "Chart of the gap for each of six one-day test cases at the 1-minute and 5-minute budgets, with LR-DP below ALNS in every case",
+              caption: "Each row is one day. Blue is LR-DP, orange is ALNS over 5 random seeds, and Gurobi's results are off the chart. Labels are in Korean.",
+            },
+          },
+          {
+            title: "What these numbers do not show",
+            bullets: [
+              "Given 20 minutes and 8 threads, Gurobi reaches a 0.08% gap, which is better than LR-DP's 0.14%. LR-DP's advantage is at short time budgets.",
+              "Clouds and image downloads are not modeled.",
+              "All tests use one public benchmark, EOS-Bench.",
+            ],
+          },
+        ],
+        lesson:
+          "The general-purpose solver was not wrong, only late. Its model has about 13 million constraints and takes over 6 minutes just to build and simplify, so a method shaped around the problem's structure was the one that could answer inside a 1-minute re-plan.",
+      },
+    },
+    {
       name: "Food Delivery Delay Prediction",
       description:
-        "Late-delivery classification on ~15,000 orders with 90/10 class imbalance. Showed that a 90%-accuracy KNN had AUC 0.54, then handled imbalance with scale_pos_weight and engineered traffic, weather, and peak-hour features for XGBoost.",
-      highlight: "AUC-ROC 0.997 · delayed-class F1 0.89",
+        "Late-delivery classification on ~15,000 orders with 90/10 class imbalance. Showed that a 90%-accuracy KNN had AUC 0.54 and caught almost no delays, and moved model selection to AUC and delayed-class F1.",
+      highlight: "90% accuracy, AUC 0.54 · delayed-class F1 0.01",
       context: "Machine Learning course project",
-      period: "2025",
+      period: "Mar – Jun 2026",
       team: "Team of 2",
       role: "Model comparison, imbalance handling, features",
       slug: "food-delivery-delay",
@@ -503,18 +529,13 @@ export const siteConfig: SiteConfig = {
         ],
         metrics: [
           { value: "0.54", label: "AUC of the 90%-accuracy KNN" },
-          { value: "0.997", label: "XGBoost AUC-ROC", highlight: true },
-          { value: "0.89", label: "XGBoost delayed-class F1", highlight: true },
+          { value: "0.01", label: "Delayed-class F1 of the same KNN", highlight: true },
           { value: "~15,000", label: "Orders, 9.5% delayed" },
         ],
         sections: [
           {
-            title: "KNN vs XGBoost on the test set",
-            figure: {
-              src: "/work/food-model-comparison.png",
-              alt: "Accuracy, AUC-ROC, and delayed-class F1 for KNN and XGBoost",
-              caption: "The accuracy gap is small; the AUC and delayed-class F1 gaps are not.",
-            },
+            title: "What these numbers do not show",
+            body: "The XGBoost model's features included the actual and estimated delivery times, which nearly define a delay, so its high scores are not a fair estimate of predictive skill. The finding that holds is the KNN result: accuracy alone hid a model that missed almost every delay.",
           },
         ],
       },
@@ -592,13 +613,11 @@ export const siteConfig: SiteConfig = {
   ],
   experience: [
     {
-      company: "IMSI Lab, Seoul National University",
+      company: "Seoul National University",
       title: "Undergraduate Researcher",
       dateRange: "Jun 2026 - Present",
       bullets: [
-        "Co-authored a controlled study of anatomical guidance in sparse-view X-ray-to-CT reconstruction (Gaussian splatting, 600 CT cases), accepted at IEEE ICCE 2027",
-        "Contributed to a three-scale evaluation: whole volume, held-out 30°/60° reprojection, and 1,185 annotated nodules",
-        "D. Kweon, K. Kim, J. Suh, et al., \"Anatomical Support in Sparse-View X-ray-to-CT Reconstruction: A Controlled Gaussian Splatting Study,\" accepted at IEEE ICCE 2027",
+        "Undergraduate research in a university lab; details are not public",
       ],
     },
     {
@@ -624,12 +643,12 @@ export const siteConfig: SiteConfig = {
   education: [
     {
       school: "Soongsil University",
-      degree: "B.Eng. Industrial Engineering",
+      degree: "B.S. Industrial Engineering",
       minor: "Double Major in AI Convergence",
       dateRange: "Mar 2022 - Feb 2028 (Expected)",
       achievements: [
         "Relevant coursework: Operations Research, Machine Learning, Multimodal Deep Learning, Advanced AI Mathematics, Simulation Modeling",
-        "Probability & Statistics I·II, Linear Algebra, Data Structures, Algorithms, Computer Architecture, Operating Systems",
+        "Probability & Statistics I·II, Data Structures, Computer Architecture, Operating Systems",
       ],
     },
   ],
