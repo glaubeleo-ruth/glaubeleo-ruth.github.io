@@ -589,16 +589,6 @@ export const siteConfig: SiteConfig = {
           "The average wait at the call point was under 2 minutes, yet the queue there averaged 16.4 and reached 46. Waiting time is only recorded when an entity leaves the queue, so queue length was the measure that showed the backlog.",
       },
     },
-    {
-      name: "On-Device Speech Recognition Benchmark",
-      description:
-        "Measured whether quantization actually speeds up Whisper on device, using a fixed set of 200 LibriSpeech utterances. On an Apple M2, PyTorch dynamic int8 quantization ran about 1.4× slower than fp32.",
-      context: "Course project (in progress)",
-      period: "2026",
-      team: "Team of 4",
-      role: "Member, benchmark measurements",
-      skills: ["PyTorch", "Transformers"],
-    },
   ],
   experience: [
     {
