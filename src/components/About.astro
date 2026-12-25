@@ -1,17 +1,22 @@
 ---
 import { siteConfig } from "../config";
-import Section from "./Section.astro";
+const words = siteConfig.aboutMe.split(/\s+/);
 ---
 
-<Section id="about" title="About Me">
-  <p
-    class="max-w-4xl text-[clamp(1.375rem,2.6vw,2rem)] leading-[1.35] font-semibold tracking-[-0.015em] text-fg-2"
-    data-reveal
-  >
-    {siteConfig.aboutMe}
-  </p>
+{/* Pinned statement: the words light up one by one as the page scrolls. */}
+<section id="about" class="pin" data-scrub="pin" style={`--n:${words.length}`} aria-labelledby="about-title">
+  <div class="pin-inner shell">
+    <h2 id="about-title" class="eyebrow-lg">About Me</h2>
+    <p class="statement mt-6 md:mt-8">
+      {words.map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}
+    </p>
+  </div>
+</section>
 
-  <ul class="mt-12 md:mt-16 flex flex-wrap gap-2.5 max-w-4xl" aria-label="Skills" data-reveal>
-    {siteConfig.skills.map((skill) => <li class="chip">{skill}</li>)}
-  </ul>
-</Section>
+<section class="pb-24 md:pb-36" aria-label="Skills">
+  <div class="shell">
+    <ul class="flex flex-wrap gap-2.5 max-w-4xl" data-reveal>
+      {siteConfig.skills.map((skill) => <li class="chip">{skill}</li>)}
+    </ul>
+  </div>
+</section>

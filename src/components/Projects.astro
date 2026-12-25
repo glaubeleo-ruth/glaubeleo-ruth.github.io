@@ -2,6 +2,11 @@
 import { getProjects } from "../lib/notion";
 import Section from "./Section.astro";
 import Icon from "./Icon.astro";
+import { siteConfig } from "../config";
+
+// First figure of a project's case study, matched by slug so Notion-sourced projects get one too.
+const figureFor = (slug?: string) =>
+  siteConfig.projects.find((c) => c.slug && c.slug === slug)?.detail?.sections.find((s) => s.figure)?.figure;
 
 const projects = await getProjects();
 const hasProjects = projects.length > 0;
@@ -30,15 +35,26 @@ const hasProjects = projects.length > 0;
           const featured = index === 0;
           const meta = [project.period, project.team, project.role].filter(Boolean).join(" · ");
           const stats = featured && project.highlight ? project.highlight.split(" · ") : [];
+          const figure = figureFor(project.slug);
+          // Right-hand column drifts against the left one while scrolling.
+          const drift = !featured && index % 2 === 0;
 
           return (
-            <li class={featured ? "md:col-span-2" : ""} data-reveal>
+            <li class={`${featured ? "md:col-span-2" : ""} ${drift ? "drift" : ""}`} data-scrub>
+             <div class="par h-full">
               <Component
+                data-reveal
                 {...linkProps}
                 class={`group relative flex h-full flex-col tile bg-tile-2 p-7 sm:p-9 ${featured ? "md:p-12" : ""} ${
                   href ? "project-link" : ""
-                }`}
+                } ${featured && figure ? "md:grid md:grid-cols-[1.35fr_1fr] md:items-center md:gap-x-12" : ""}`}
               >
+                {figure && (
+                  <div class={`zoom mb-8 overflow-hidden rounded-[18px] bg-white ring-1 ring-black/5 ${featured ? "aspect-[16/10] md:order-2 md:mb-0 md:aspect-square" : "aspect-[16/10]"}`}>
+                    <img src={figure.src} alt={figure.alt} loading="lazy" decoding="async" class="h-full w-full object-contain p-3" />
+                  </div>
+                )}
+                <div class="flex h-full min-w-0 flex-col">
                 <div class="flex items-start justify-between gap-6">
                   <span class="font-mono text-sm text-accent">0{index + 1}</span>
                   {href && (
@@ -65,7 +81,7 @@ const hasProjects = projects.length > 0;
                 {stats.length > 0 ? (
                   <ul class="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-3 border-t border-line">
                     {stats.map((s) => (
-                      <li class="pt-5 pb-1 max-sm:not-first:border-t max-sm:not-first:mt-5 border-line sm:pr-6 sm:not-first:pl-6 sm:not-first:border-l text-xl md:text-2xl font-semibold leading-snug tracking-tight text-accent">
+                      <li class="pt-5 pb-1 max-sm:not-first:border-t max-sm:not-first:mt-5 border-line sm:pr-6 sm:not-first:pl-6 sm:not-first:border-l text-lg md:text-xl font-semibold leading-snug tracking-tight text-accent">
                         {s}
                       </li>
                     ))}
@@ -83,7 +99,9 @@ const hasProjects = projects.length > 0;
                     ))}
                   </ul>
                 )}
+                </div>
               </Component>
+             </div>
             </li>
           );
         })}

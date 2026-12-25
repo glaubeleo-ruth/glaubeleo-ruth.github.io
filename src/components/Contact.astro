@@ -1,0 +1,37 @@
+---
+import { siteConfig } from "../config";
+import Icon from "./Icon.astro";
+const s = siteConfig.social;
+---
+
+<section id="contact" class="py-28 md:py-44 text-center overflow-hidden" aria-labelledby="contact-title" data-scrub>
+  <div class="shell">
+    <h2 id="contact-title" class="grow-title">Get in touch.</h2>
+    <ul class="mt-10 flex flex-wrap justify-center gap-2 sm:gap-3" data-reveal>
+      {s.email && (
+        <li>
+          <a href={`mailto:${s.email}`} class="pill pill-accent">
+            <Icon name="email" class="w-[18px] h-[18px]" />
+            Email
+          </a>
+        </li>
+      )}
+      {s.linkedin && (
+        <li>
+          <a href={s.linkedin} class="pill" target="_blank" rel="noopener noreferrer">
+            <Icon name="linkedin" class="w-[18px] h-[18px]" />
+            LinkedIn
+          </a>
+        </li>
+      )}
+      {s.github && (
+        <li>
+          <a href={s.github} class="pill" target="_blank" rel="noopener noreferrer">
+            <Icon name="github" class="w-[18px] h-[18px]" />
+            GitHub
+          </a>
+        </li>
+      )}
+    </ul>
+  </div>
+</section>
