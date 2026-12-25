@@ -8,19 +8,25 @@ const socials = [
   siteConfig.social?.github && { href: siteConfig.social.github, label: "GitHub", icon: "github" as const, external: true },
 ].filter(Boolean) as { href: string; label: string; icon: "email" | "linkedin" | "github"; external: boolean }[];
 
-// Fanned stack of project figures; the last one sits on top.
-const fan = ["/work/dc-dashboard.png", "/work/ogc-results.png", "/work/aeos-compare.png", "/work/pilotnet-replay.jpg"];
+// Fanned stack of cards about how I work; the last one sits on top. The three numbered cards
+// are the titles of the Principles section, so the two stay in step.
+const fan = [
+  ...siteConfig.principles.map((p, i) => ({ eyebrow: `0${i + 1}`, title: p.title, foot: "How I work" })),
+  { eyebrow: "Who I am", title: "Industrial engineering student building machine learning systems.", foot: "Soongsil University · Industrial Engineering & AI" },
+];
 // Three stacked lines, taken from the site description.
 const lines = ["Vision models.", "Optimization.", "Careful evaluation."];
 ---
 
 <section id="hero" class="hero relative overflow-hidden" data-scrub="exit">
   <div class="shell hero-grid">
-    <div class="fan" aria-hidden="true">
+    <div class="fan">
       {
-        fan.map((src, i) => (
-          <div class="fan-card" style={`--i:${i}`}>
-            <img src={src} alt="" decoding="async" />
+        fan.map((c, i) => (
+          <div class={`fan-card fan-card--${i}`} style={`--i:${i}`}>
+            <p class="fan-eyebrow">{c.eyebrow}</p>
+            <p class="fan-title">{c.title}</p>
+            <p class="fan-foot">{c.foot}</p>
           </div>
         ))
       }

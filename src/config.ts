@@ -88,7 +88,7 @@ export const siteConfig: SiteConfig = {
     github: "https://github.com/glaubeleo-ruth",
   },
   aboutMe:
-    "I build vision models and optimization solvers for real operational problems, and I only report results that beat a baseline. I study Industrial Engineering and AI at Soongsil University and do research at Seoul National University.",
+    "I come to machine learning from industrial engineering, so I treat a model like any system that has to work in operation: set the baseline first, question the metric, and keep only results that hold up when checked again. I study Industrial Engineering and AI at Soongsil University.",
   principles: [
     {
       title: "Set the baseline first",
